@@ -11,14 +11,12 @@ from pydantic import BaseModel
 from fastapi.responses import PlainTextResponse
 
 load_dotenv()
-groq_api=os.getenv("GROQ_KEY")
-mongo_uri=os.getenv("MONGO_URI")
+
 
 client=MongoClient(mongo_uri)
-db=client["chat_bot_dev_sub"]
-collection=db["users"]
 
-app = FastAPI(docs_url="/")
+
+
 
 class ChatRequest(BaseModel):
     user_id: str
@@ -40,7 +38,7 @@ prompt=ChatPromptTemplate.from_messages([
     ("human","{question}")
     ])
 
-llm=ChatGroq(api_key=groq_api,model="openai/gpt-oss-20b")
+llm=ChatGroq(api_key,model="openai/gpt-oss-20b")
 chain=prompt | llm
 
 def get_history(user_id):
@@ -80,5 +78,6 @@ def chat(request:ChatRequest):
         "message":response_text,
         "timestamp":datetime.now(timezone.utc)
     })
+
 
     return PlainTextResponse(response_text)
